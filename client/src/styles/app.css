@@ -1,0 +1,128 @@
+/* Small global helpers. Page styles come from the original template files in /public. */
+
+.page-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+
+.page-loading-spinner {
+  width: 42px;
+  height: 42px;
+  border: 3px solid #eee;
+  border-top-color: #a58e7b;
+  border-radius: 50%;
+  animation: bn-spin 0.8s linear infinite;
+}
+
+@keyframes bn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Toasts (storefront "added to cart" and admin notifications) */
+.bn-toasts {
+  position: fixed;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bn-toasts.bottom-right {
+  bottom: 20px;
+  right: 20px;
+}
+.bn-toasts.top-right {
+  top: 20px;
+  right: 20px;
+}
+.bn-toast {
+  color: #fff;
+  padding: 15px 25px;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 260px;
+  max-width: 380px;
+  animation: bn-toast-in 0.3s ease;
+}
+.bn-toast.success {
+  background: #28a745;
+}
+.bn-toast.error {
+  background: #dc3545;
+}
+.bn-toast.warning {
+  background: #ffad46;
+}
+@keyframes bn-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Image lightbox (product page and home gallery) */
+.bn-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9);
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: zoom-out;
+  animation: bn-fade 0.3s ease;
+}
+.bn-lightbox img {
+  max-width: 90%;
+  max-height: 90vh;
+  object-fit: contain;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+}
+.bn-lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  color: #fff;
+  font-size: 40px;
+  font-weight: 300;
+  cursor: pointer;
+  background: none;
+  border: none;
+  line-height: 1;
+}
+.bn-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #fff;
+  font-size: 48px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 20px;
+  line-height: 1;
+}
+.bn-lightbox-nav.prev {
+  left: 10px;
+}
+.bn-lightbox-nav.next {
+  right: 10px;
+}
+@keyframes bn-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
