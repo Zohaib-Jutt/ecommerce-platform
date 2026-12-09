@@ -27,6 +27,11 @@ const env = {
     pass: process.env.MAIL_PASS || '',
     from: process.env.MAIL_FROM || 'BN Traders <no-reply@bntraders.com>',
   },
+  openai: {
+    apiKey: (process.env.OPENAI_API_KEY || '').trim(),
+    model: (process.env.OPENAI_MODEL || '').trim() || 'gpt-4.1-mini',
+    baseUrl: (process.env.OPENAI_BASE_URL || '').trim(),
+  },
 };
 
 export default env;

@@ -36,7 +36,7 @@ export function errorHandler(err, req, res, _next) {
     message = 'Invalid JSON body.';
   }
 
-  if (status >= 500) console.error(err);
+  if (status >= 500 && !(err instanceof HttpError)) console.error(err);
   if (!(err instanceof HttpError) && status >= 500) message = 'Server error. Please try again.';
 
   res.status(status).json({ message, ...(errors && typeof errors === 'object' ? { errors } : {}) });

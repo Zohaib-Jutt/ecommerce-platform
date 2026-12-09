@@ -6,6 +6,7 @@ import env, { CLIENT_DIST, UPLOAD_DIR } from './config/env.js';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import shopRoutes from './routes/shop.js';
+import chatRoutes from './routes/chat.js';
 import authRoutes from './routes/auth.js';
 import catalogRoutes from './routes/admin/catalog.js';
 import orderRoutes from './routes/admin/orders.js';
@@ -26,6 +27,7 @@ export function createApp() {
 
   // API
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+  app.use('/api/shop/chat', chatRoutes);
   app.use('/api/shop', shopRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/admin', requireAuth, catalogRoutes, orderRoutes, siteRoutes);

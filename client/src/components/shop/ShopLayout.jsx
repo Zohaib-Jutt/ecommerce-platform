@@ -5,6 +5,7 @@ import Header from './Header';
 import MobileMenu from './MobileMenu';
 import Newsletter from './Newsletter';
 import Footer from './Footer';
+import ChatWidget from './ChatWidget';
 
 const BASE_CSS = [
   '/frontend/styles/bootstrap4/bootstrap.min.css',
@@ -73,6 +74,7 @@ export default function ShopLayout({ page, title, children }) {
       {children}
       <Newsletter />
       <Footer />
+      <ChatWidget />
     </div>
   );
 }
