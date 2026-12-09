@@ -15,9 +15,14 @@ import { priceCart, productCard, productCards, ratingsFor } from '../utils/catal
 import { getSettings, getShippingCharge } from '../utils/settings.js';
 import { sendMail } from '../utils/mailer.js';
 import { orderConfirmationEmail } from '../emails/templates.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 
 const router = Router();
 const PER_PAGE = 12;
+
+// Stop bots from flooding the public forms
+const formLimit = rateLimit({ windowMs: 60_000, max: 5, message: 'Too many submissions. Please wait a minute and try again.' });
+const orderLimit = rateLimit({ windowMs: 10 * 60_000, max: 10, message: 'Too many orders from your connection. Please try again later.' });
 
 const json = (doc) => (doc && doc.toJSON ? doc.toJSON() : doc);
 
@@ -150,7 +155,7 @@ router.get('/products/:slug', async (req, res) => {
 });
 
 /* Leave a review. */
-router.post('/products/:id/feedback', async (req, res) => {
+router.post('/products/:id/feedback', formLimit, async (req, res) => {
   if (!isObjectId(req.params.id)) throw notFound('Product');
   const product = await Product.findById(req.params.id).select('_id');
   if (!product) throw notFound('Product');
@@ -202,7 +207,7 @@ router.post('/cart/quote', async (req, res) => {
 });
 
 /* Place an order (Cash on Delivery). */
-router.post('/orders', async (req, res) => {
+router.post('/orders', orderLimit, async (req, res) => {
   const b = req.body || {};
   const different = b.isShippingDifferent === true || b.isShippingDifferent === 'true' || b.isShippingDifferent === '1';
 
@@ -282,7 +287,7 @@ router.post('/orders', async (req, res) => {
 });
 
 /* Contact form. */
-router.post('/contact', async (req, res) => {
+router.post('/contact', formLimit, async (req, res) => {
   const b = req.body || {};
   const errors = {};
   if (!str(b.name)) errors.name = 'The name field is required.';
@@ -303,7 +308,7 @@ router.post('/contact', async (req, res) => {
 });
 
 /* Newsletter. */
-router.post('/subscribe', async (req, res) => {
+router.post('/subscribe', formLimit, async (req, res) => {
   const email = str(req.body?.email).toLowerCase();
   if (!isEmail(email)) throw new HttpError(422, 'Please enter a valid email address.', { email: 'Invalid email.' });
   if (await Subscriber.exists({ email })) {

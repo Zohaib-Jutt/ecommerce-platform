@@ -17,13 +17,31 @@ export function createApp() {
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback');
 
+  // Basic security headers
+  app.use((_req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'SAMEORIGIN',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    });
+    next();
+  });
+
   app.use(cors({ origin: env.clientUrl }));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true }));
 
   // Uploaded images (products, categories, banners, gallery)
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-  app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d', fallthrough: false }));
+  // Uploaded files are only ever shown as images: the sandbox stops an uploaded SVG from running scripts.
+  app.use(
+    '/uploads',
+    express.static(UPLOAD_DIR, {
+      maxAge: '7d',
+      fallthrough: false,
+      setHeaders: (res) => res.set('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox"),
+    }),
+  );
 
   // API
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));

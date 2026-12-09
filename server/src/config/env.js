@@ -34,4 +34,11 @@ const env = {
   },
 };
 
+if (!process.env.JWT_SECRET) {
+  if (env.nodeEnv === 'production') {
+    throw new Error('JWT_SECRET is not set. Add a long random value to server/.env before running in production.');
+  }
+  console.warn('Warning: JWT_SECRET is not set in server/.env, using an insecure development secret.');
+}
+
 export default env;

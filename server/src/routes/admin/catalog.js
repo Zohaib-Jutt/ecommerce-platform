@@ -23,7 +23,15 @@ async function assertUniqueName(Model, name, ignoreId, field = 'name') {
     _id: { $ne: ignoreId },
     $or: [{ name: new RegExp(`^${escapeRegex(name)}$`, 'i') }, { slug }],
   }).lean();
-  return clash ? { name: `The ${field} has already been taken.` } : {};
+  if (clash) return { name: `The ${field} has already been taken.` };
+
+  // Categories and subcategories share the shop's "?category=<slug>" filter, so their slugs must not clash.
+  const other = Model === Category ? Subcategory : Model === Subcategory ? Category : null;
+  if (other && (await other.exists({ slug }))) {
+    const kind = other === Category ? 'category' : 'subcategory';
+    return { name: `A ${kind} with this name already exists. Please choose a different name.` };
+  }
+  return {};
 }
 
 /** Deletes products (and their images + reviews). */
@@ -177,8 +185,8 @@ async function readProductForm(req, ignoreId, { requireImages }) {
   if (!isObjectId(subId) || !(await Subcategory.exists({ _id: subId }))) errors.subcategory = 'Please choose a valid subcategory.';
   Object.assign(errors, name ? await assertUniqueName(Product, name, ignoreId) : { name: 'The name field is required.' });
   if (str(b.price) === '' || !Number.isFinite(price) || price < 0) errors.price = 'The price must be a number of 0 or more.';
-  if (salePercentage !== null && (!Number.isInteger(salePercentage) || salePercentage < 1 || salePercentage > 100)) {
-    errors.salePercentage = 'The sale percentage must be a whole number between 1 and 100.';
+  if (salePercentage !== null && (!Number.isInteger(salePercentage) || salePercentage < 1 || salePercentage > 99)) {
+    errors.salePercentage = 'The sale percentage must be a whole number between 1 and 99.';
   }
   if (isOnSale && salePercentage === null) errors.salePercentage = 'Enter a sale percentage for a product on sale.';
   if (requireImages && !(req.files && req.files.length)) errors.images = 'Please upload at least one image.';

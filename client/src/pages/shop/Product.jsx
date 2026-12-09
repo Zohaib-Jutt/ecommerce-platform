@@ -101,6 +101,7 @@ export default function ProductPage() {
   const [size, setSize] = useState(null);
   const [color, setColor] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const cart = useCart();
   const toast = useToast();
 
@@ -110,10 +111,12 @@ export default function ProductPage() {
       .then((res) => {
         setData(res.data);
         setMissing(false);
+        setLoadError(false);
         return res.data;
       })
       .catch((err) => {
         if (err.response?.status === 404) setMissing(true);
+        else setLoadError(true);
       });
   }, [slug]);
 
@@ -175,7 +178,16 @@ export default function ProductPage() {
         <div className="container">
           {!product ? (
             <div style={{ padding: 80, textAlign: 'center' }}>
-              <div className="page-loading-spinner" style={{ margin: '0 auto' }} />
+              {loadError ? (
+                <>
+                  <p>Could not load this product. Please check your connection.</p>
+                  <button type="button" className="btn btn-dark mt-2" onClick={() => { setLoadError(false); load(); }}>
+                    Try again
+                  </button>
+                </>
+              ) : (
+                <div className="page-loading-spinner" style={{ margin: '0 auto' }} />
+              )}
             </div>
           ) : (
             <>

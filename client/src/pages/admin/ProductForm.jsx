@@ -257,7 +257,7 @@ export default function ProductForm() {
                         id="salePercentage"
                         type="number"
                         min="1"
-                        max="100"
+                        max="99"
                         className={`form-control${errors.salePercentage ? ' is-invalid' : ''}`}
                         value={form.salePercentage}
                         onChange={set('salePercentage')}

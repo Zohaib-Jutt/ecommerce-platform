@@ -12,7 +12,10 @@ export function AuthProvider({ children }) {
     api
       .get('/auth/me')
       .then((res) => setUser(res.data.user))
-      .catch(() => localStorage.removeItem(TOKEN_KEY))
+      .catch((err) => {
+        // Only an invalid/expired token logs the admin out, not a temporary network problem.
+        if (err.response?.status === 401) localStorage.removeItem(TOKEN_KEY);
+      })
       .finally(() => setChecking(false));
   }, []);
 
