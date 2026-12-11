@@ -93,7 +93,8 @@ router.get('/products', async (req, res) => {
       filter.subcategory = { $in: currentCategory.subcategories.map((s) => s._id) };
     } else {
       currentSubcategory = await Subcategory.findOne({ slug }).populate('category');
-      if (currentSubcategory) filter.subcategory = currentSubcategory._id;
+      // An unknown category shows no products (not the whole catalogue)
+      filter.subcategory = currentSubcategory ? currentSubcategory._id : { $in: [] };
     }
   }
 

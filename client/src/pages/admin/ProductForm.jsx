@@ -119,6 +119,9 @@ export default function ProductForm() {
     const fd = new FormData();
     Object.entries(form).forEach(([k, v]) => fd.append(k, typeof v === 'boolean' ? String(v) : v));
     if (!form.isOnSale) fd.set('salePercentage', '');
+    // Normal spaces (so text wraps) and an empty editor saved as an empty description
+    const description = form.description.replace(/&nbsp;/g, ' ');
+    fd.set('description', description.replace(/<[^>]*>/g, '').trim() || /<img/i.test(description) ? description : '');
     fd.append('sizes', JSON.stringify(sizes.map(({ size, details }) => ({ size, details }))));
     fd.append('colors', JSON.stringify(colors.map(({ name, colorCode }) => ({ name, colorCode }))));
     files.forEach((f) => fd.append('images', f));
@@ -376,7 +379,7 @@ export default function ProductForm() {
 
               <div className="form-group mt-3">
                 <label>Description</label>
-                <ReactQuill theme="snow" value={form.description} onChange={(v) => setForm((f) => ({ ...f, description: v }))} modules={QUILL_MODULES} />
+                <ReactQuill theme="snow" useSemanticHTML={false} value={form.description} onChange={(v) => setForm((f) => ({ ...f, description: v }))} modules={QUILL_MODULES} />
                 <FieldError error={errors.description} />
               </div>
 
