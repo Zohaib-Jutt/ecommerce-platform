@@ -3,7 +3,7 @@
  * assistant never has to guess products, prices or order details.
  */
 import { Category, Order, Product, Subcategory } from '../models/index.js';
-import { escapeRegex, round2, str } from '../utils/http.js';
+import { round2, str, wordStartRegex } from '../utils/http.js';
 import { productCards, ratingsFor, salePriceOf } from '../utils/catalog.js';
 import { getShippingCharge } from '../utils/settings.js';
 
@@ -151,7 +151,7 @@ async function searchProducts(args) {
 
   const category = str(args.category);
   if (category) {
-    const subIds = await subcategoryIdsMatching(new RegExp(escapeRegex(stem(category.toLowerCase())), 'i'));
+    const subIds = await subcategoryIdsMatching(wordStartRegex(stem(category.toLowerCase())));
     filter.subcategory = { $in: subIds };
   }
   if (args.on_sale_only) Object.assign(filter, { isOnSale: true, salePercentage: { $gt: 0 } });
@@ -165,7 +165,7 @@ async function searchProducts(args) {
     .map(stem);
 
   const conditionFor = async (word) => {
-    const re = new RegExp(escapeRegex(word), 'i');
+    const re = wordStartRegex(word);
     const subIds = await subcategoryIdsMatching(re);
     return { $or: [{ name: re }, { description: re }, { 'colors.name': re }, { subcategory: { $in: subIds } }] };
   };

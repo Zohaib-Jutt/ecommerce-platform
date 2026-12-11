@@ -46,4 +46,7 @@ export function slugify(text) {
 
 export const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** Case-insensitive search that matches the start of a word ("red" finds "Red Dress", not "Embroidered"). */
+export const wordStartRegex = (s) => new RegExp(`(^|[^a-z0-9])${escapeRegex(s)}`, 'i');
+
 export const round2 = (n) => Math.round(Number(n) * 100) / 100;

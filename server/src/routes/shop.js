@@ -10,7 +10,7 @@ import {
   Subcategory,
   Subscriber,
 } from '../models/index.js';
-import { assertValid, escapeRegex, HttpError, isEmail, isObjectId, notFound, nullableStr, round2, str } from '../utils/http.js';
+import { assertValid, wordStartRegex, HttpError, isEmail, isObjectId, notFound, nullableStr, round2, str } from '../utils/http.js';
 import { priceCart, productCard, productCards, ratingsFor } from '../utils/catalog.js';
 import { getSettings, getShippingCharge } from '../utils/settings.js';
 import { sendMail } from '../utils/mailer.js';
@@ -25,6 +25,24 @@ const formLimit = rateLimit({ windowMs: 60_000, max: 5, message: 'Too many submi
 const orderLimit = rateLimit({ windowMs: 10 * 60_000, max: 10, message: 'Too many orders from your connection. Please try again later.' });
 
 const json = (doc) => (doc && doc.toJSON ? doc.toJSON() : doc);
+
+/**
+ * Search conditions: every word must match the start of a word in the product name,
+ * or its subcategory / category name. "red dress" finds "Red Maxi Dress".
+ */
+async function searchConditions(text) {
+  const words = text.split(/\s+/).filter(Boolean).slice(0, 6);
+  return Promise.all(
+    words.map(async (word) => {
+      const re = wordStartRegex(word.length > 3 && /[^s]s$/i.test(word) ? word.slice(0, -1) : word); // "bags" -> "bag"
+      const cats = await Category.find({ name: re }).select('_id').lean();
+      const subs = await Subcategory.find({ $or: [{ name: re }, { category: { $in: cats.map((c) => c._id) } }] })
+        .select('_id')
+        .lean();
+      return { $or: [{ name: re }, { subcategory: { $in: subs.map((sub) => sub._id) } }] };
+    }),
+  );
+}
 
 /* Header menu categories + global banners (used on every storefront page). */
 router.get('/layout', async (_req, res) => {
@@ -98,14 +116,7 @@ router.get('/products', async (req, res) => {
     }
   }
 
-  if (q) {
-    const re = new RegExp(escapeRegex(q), 'i');
-    const cats = await Category.find({ name: re }).select('_id').lean();
-    const subs = await Subcategory.find({ $or: [{ name: re }, { category: { $in: cats.map((c) => c._id) } }] })
-      .select('_id')
-      .lean();
-    filter.$or = [{ name: re }, { subcategory: { $in: subs.map((s) => s._id) } }];
-  }
+  if (q) filter.$and = await searchConditions(q);
 
   const total = await Product.countDocuments(filter);
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
@@ -188,12 +199,7 @@ router.post('/products/:id/feedback', formLimit, async (req, res) => {
 router.get('/search', async (req, res) => {
   const term = str(req.query.term).slice(0, 100);
   if (!term) return res.json([]);
-  const re = new RegExp(escapeRegex(term), 'i');
-  const cats = await Category.find({ name: re }).select('_id').lean();
-  const subs = await Subcategory.find({ $or: [{ name: re }, { category: { $in: cats.map((c) => c._id) } }] })
-    .select('_id')
-    .lean();
-  const products = await Product.find({ $or: [{ name: re }, { subcategory: { $in: subs.map((s) => s._id) } }] })
+  const products = await Product.find({ $and: await searchConditions(term) })
     .sort({ createdAt: -1 })
     .limit(5)
     .lean();
