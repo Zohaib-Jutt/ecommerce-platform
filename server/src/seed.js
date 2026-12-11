@@ -68,7 +68,7 @@ const CATALOG = [
         image: '1000151829.png',
         products: [
           {
-            name: 'Pearl Handle Clutch',
+            name: 'Crystal Mini Clutch',
             price: 2800,
             isFeatured: true,
             images: ['1000151829.png'],
@@ -77,7 +77,7 @@ const CATALOG = [
               { name: 'Silver', colorCode: '#bfc1c2' },
               { name: 'Black', colorCode: '#111111' },
             ],
-            description: '<p>An elegant evening clutch with a pearl handle and a shimmering finish. Ideal for weddings and parties.</p>',
+            description: '<p>A sparkling crystal-studded mini clutch with a soft ruched handle and a chain strap. Ideal for weddings and parties.</p>',
           },
         ],
       },
@@ -178,7 +178,7 @@ const REVIEWS = [
   { product: 'Classic Leather Handbag', name: 'Ayesha Khan', rating: 5, featured: true, message: 'Beautiful bag and great quality. The colour is exactly like the pictures. Delivery was quick too!' },
   { product: 'Long Zip Wallet', name: 'Sana Ahmed', rating: 4, featured: true, message: 'Lots of space for cards and the zip feels strong. Very happy with this wallet.' },
   { product: 'Red Maxi Dress', name: 'Hira Malik', rating: 5, featured: true, message: 'Wore it to a wedding and got so many compliments. The size guide was accurate.' },
-  { product: 'Pearl Handle Clutch', name: 'Fatima Raza', rating: 4, featured: false, message: 'Elegant clutch, fits my phone and lipstick. Would buy again.' },
+  { product: 'Crystal Mini Clutch', name: 'Fatima Raza', rating: 4, featured: false, message: 'Elegant clutch, fits my phone and lipstick. Would buy again.' },
 ];
 
 async function seedAdmin() {
